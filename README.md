@@ -1,110 +1,81 @@
-# FreshCart — Grocery Buying App (Developer Guide)
+# FreshCart — Grocery Buying App & Real-Time Cloud Inventory System
 
-This is the developer reference and architecture documentation for the **FreshCart** Android application. Note: The app's user-facing UI never exposes any backend, database, or library names.
-
----
-
-## 1. Remote Database Project & Collections
-
-### Database Architecture
-- **Backend Service**: Firebase Realtime Database
-- **Project ID**: `hack-94d42`
-- **Database URL**: `https://hack-94d42-default-rtdb.firebaseio.com`
-
-### Database Nodes (Collections)
-1. `/products`:
-   - `id` (String): Unique product identifier (e.g. `prod_1`)
-   - `name` (String): Product display title (e.g. `Fresh Red Apples`)
-   - `description` (String): Comprehensive product description
-   - `category` (String): Category name (e.g. `Fruits`, `Vegetables`, `Dairy & Eggs`)
-   - `price` (Double): Unit price (e.g. `149.00`)
-   - `stock` (Int): Current inventory count (`> 5`: In Stock, `1..5`: Low Stock, `<= 0`: Out of Stock)
-   - `imageUrl` (String): Direct raw image URL hosted on GitHub
-   - `createdAt` (Long): Timestamp (epoch milliseconds)
-   - `updatedAt` (Long): Timestamp (epoch milliseconds)
-
-2. `/categories`:
-   - `id` (String): Category identifier (e.g. `cat_fruits`)
-   - `name` (String): Display name (e.g. `Fruits`)
-   - `order` (Int): Sorting sequence in category filter bar
-
-3. `/orders`:
-   - `id` (String): Unique order code (e.g. `ORD-E3F78A12`)
-   - `customerId` (String): Device anonymous customer ID (e.g. `CUST-9B8A7C6D`)
-   - `items` (List):
-     - `productId` (String)
-     - `name` (String)
-     - `price` (Double)
-     - `qty` (Int)
-   - `total` (Double): Total checkout price
-   - `status` (String): Live status (`Pending` -> `Packed` -> `Out for Delivery` -> `Delivered`, or `Cancelled`)
-   - `createdAt` (Long): Timestamp (epoch milliseconds)
-
-4. `/config`:
-   - `adminPassword` (String): Secure password string (or SHA-256 hash) for store management access.
+> **Academic Project Submission for Database Management System (DBMS)**  
+> **Institute**: [Ahmedabad Institute of Technology (AIT), Ahmedabad](https://www.aitindia.in/)  
+> **Affiliation**: Gujarat Technological University (GTU)  
+> **Department**: Department of Computer Engineering  
+> **Academic Year**: 2026-2027  
 
 ---
 
-## 2. Where to Set Database Credentials & Config
+## 👥 Project Team & Designated Roles
 
-- **Android Client Config**: `app/google-services.json`
-- **Programmatic Initialization**: `app/src/main/java/com/hack/FreshCartApplication.kt` and `app/src/main/java/com/hack/data/repository/GroceryRepository.kt`
-- Both use the database URL:
-  ```kotlin
-  FirebaseDatabase.getInstance("https://hack-94d42-default-rtdb.firebaseio.com")
-  ```
-
----
-
-## 3. How the Admin Password is Configured & Changed
-
-- The active admin password is stored in the database node: `/config/adminPassword`.
-- **Default password**: `admin123`
-- **To change the password**:
-  1. Open the database console or send an HTTP PUT request:
-     ```bash
-     curl -X PUT -d '"new_secure_password"' https://hack-94d42-default-rtdb.firebaseio.com/config/adminPassword.json
-     ```
-  2. The application verifies both plaintext passwords and SHA-256 hashed passwords in `GroceryRepository.kt:verifyAdminPassword()`.
+| Student Name | Enrollment No. | Designated Role | GitHub Profile |
+| :--- | :--- | :--- | :--- |
+| **Patel Daksh** *(Team Lead)* | `260023107059` | **Full Stack** (Architecture, ViewModels, Compose UI, Cloud DB, CI/CD) | [@Daksh159357](https://github.com/Daksh159357) |
+| **Vala Maulik** | `2600231522012` | **Frontend / Backend** (Jetpack Compose UI, Database Schema, State Collection) | [@valawmeet-ctrl](https://github.com/valawmeet-ctrl) |
+| **Mori Dharmarajsinh K.** | `260023146006` | **Report Making & QA** (Comprehensive Documentation, Testing Matrix, Accessibility) | [@moridharmaraj19-del](https://github.com/moridharmaraj19-del) |
 
 ---
 
-## 4. Supported GitHub Raw Image URL Format
+## 📄 Academic Project Reports
 
-The app accepts and smoothly renders direct GitHub raw content URLs:
-```
-https://raw.githubusercontent.com/<user>/<repo>/<branch>/<path>/<filename>.jpg
-```
-For example:
-```
-https://raw.githubusercontent.com/Daksh159357/photo/main/fresh_apples.jpg
-```
-*Note*: The app automatically cleans up browser URLs formatted as `https://github.com/.../blob/...` by converting them to the raw format automatically when saved by an admin.
+The official, publication-quality DBMS academic project reports submitted to Ahmedabad Institute of Technology are available directly in this repository:
 
-Supported image formats:
-- `.jpg`, `.jpeg`, `.png`, `.webp`
+- 📕 **Download Project Report (PDF)**: [`docs/report/FreshCart_DBMS_Project_Report_AIT.pdf`](docs/report/FreshCart_DBMS_Project_Report_AIT.pdf) *(21 pages, formal GTU/AIT layout, Certificate, ER Diagrams, Testing Matrix)*
+- 📘 **Download Project Report (DOCX)**: [`docs/report/FreshCart_DBMS_Project_Report_AIT.docx`](docs/report/FreshCart_DBMS_Project_Report_AIT.docx)
 
 ---
 
-## 5. Steps to Rebuild the APK
+## 🏗️ System & Database Architecture
 
-The project is configured for automated cloud builds using GitHub Actions:
+FreshCart is built using Modern Android Development (MAD) practices and Google's recommended MVVM Clean Architecture. It delivers sub-second bidirectional synchronization between shoppers and store managers.
 
-### Option A: GitHub Actions (Recommended)
-1. Push any commit to the `main` branch:
-   ```bash
-   git add .
-   git commit -m "Update code"
-   git push origin main
-   ```
-2. The workflow in `.github/workflows/build-apk.yml` triggers automatically on GitHub's cloud runners.
-3. Once completed, download `FreshCart-v1.0.apk` from the **Actions** tab artifacts or the **Releases** page (`v1.0.0`).
+### 1. System Architecture
+![System Architecture](docs/report_assets/architecture_diagram.png)
 
-### Option B: Local Build
-```bash
-./gradlew assembleDebug
-```
-The output APK is generated at:
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
+### 2. Entity-Relationship (ER) Schema
+![ER Diagram](docs/report_assets/er_diagram.png)
+
+### 3. Level 1 Data Flow Diagram (DFD)
+![DFD Diagram](docs/report_assets/dfd_diagram.png)
+
+---
+
+## ✨ Key Technical Highlights
+
+1. **Dual Entry Model**:
+   - **Customer Entry**: Instant one-tap access provisioned through anonymous sessions (no registration barriers).
+   - **Admin Console**: Secure credential-authenticated access for inventory management, restock alerts, and order pipeline dispatch.
+2. **Indian Rupee (₹) Currency Localization**:
+   - Strict Indian number grouping (Lakhs & Crores, e.g. `₹1,499`, `₹1,25,000`, `₹10,00,000`).
+   - Clean whole-rupee display (`₹100`, not `₹100.00`) and preserved paise (`₹99.50`).
+3. **WCAG 2.1 AA Accessibility & Contrast**:
+   - 16.5:1 text-to-surface contrast ratio, completely eliminating dark-theme white-on-white text collision defects.
+4. **Automated CI/CD DevOps**:
+   - Zero local build dependencies. 100% cloud compilation, test execution, and APK generation via GitHub Actions (`v1.0.0`, `v1.0.1`, `v1.0.2`).
+
+---
+
+## 🗄️ Remote Database Project & Collections
+
+- **Database Engine**: Cloud NoSQL Realtime Database
+- **Collections**:
+  1. `/products`: Grocery catalog items (name, description, category, price in ₹, stock, image URL, low stock flags).
+  2. `/categories`: Produce & grocery taxonomy (Fruits, Vegetables, Dairy, Bakery, Beverages, Snacks, Pantry).
+  3. `/orders`: Customer orders (customer ID, items list, subtotal, grand total, delivery address, phone, timestamp, status).
+  4. `/config`: Admin security credentials & store configuration.
+
+---
+
+## 🚀 Automated Cloud Build & Releases
+
+- **GitHub Actions Workflow**: `.github/workflows/build-apk.yml`
+- **Releases**:
+  - [v1.0.2 — High Contrast & WCAG AA Edition](https://github.com/Daksh159357/FreshCart/releases/tag/v1.0.2)
+  - [v1.0.1 — Indian Rupee (₹) Edition](https://github.com/Daksh159357/FreshCart/releases/tag/v1.0.1)
+  - [v1.0.0 — Production Ready Edition](https://github.com/Daksh159357/FreshCart/releases/tag/v1.0.0)
+
+---
+
+*Submitted to Department of Computer Engineering, Ahmedabad Institute of Technology (AIT), Ahmedabad (https://www.aitindia.in/)*
